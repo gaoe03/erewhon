@@ -1,5 +1,5 @@
 // Transactional menu refresh. Dry run is the default and writes nothing.
-import { readFileSync, writeFileSync, renameSync, mkdirSync, rmSync, rmdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync, rmSync, rmdirSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { mkdtemp } from 'node:fs/promises';
 import { fetchLiveSmoothies, hitToCandidate } from './fetch-live.mjs';
@@ -18,6 +18,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const complete = (raw) => Array.isArray(raw) && raw.length >= 2;
 const unique = (values) => [...new Set(values.filter(Boolean))];
 const reasonFor = (prefix) => (reason) => String(reason).startsWith(prefix);
+const mostCommon = (values) => {
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+};
 
 function menuIdFor(cand, cls) {
   if (cls.action === 'still-live' || cls.action === 'rename') return cls.matchId;
@@ -34,6 +39,10 @@ function syncReview(entry, currentReasons, unresolved) {
 
 function makePrBody(report) {
   const body = ['Automated Grove tonic bar menu refresh.', '', `Menu checked: ${report.menu.checkedAt}`, `Source: ${report.menu.source}`, `Current menu: ${report.menu.smoothieIds.length} smoothies`, ''];
+  if (report.recipeOutage) body.push('Recipe check failed for every drink:',
+    `- Reason: ${report.recipeOutage}.`,
+    '- Every saved recipe was kept as it was. The next refresh checks them again.',
+    '- The menu, price and photo changes below are still from the live feed.', '');
   if (report.added.length) body.push('New archive entries:', ...report.added.map((x) => `- ${x}`), '');
   if (report.duplicates.length) body.push('Possible duplicates to check:',
     'Each new drink is compared with archived drinks when at least 40% of the ingredients across both recipes are shared, or when every word of the shorter name appears in the other. Merge only if it is the same menu item under a new name.',
@@ -134,7 +143,15 @@ export async function planRefresh({
   };
   if (sourceMeta && menu.index && sourceMeta.index !== menu.index) throw new Error('live source does not match the saved Grove menu source');
 
-  const report = { menu, added: planned.added, duplicates: [], renamed: [], relaunches: planned.relaunches, returned: [], removed: [], prices: [], recipes: [], wording: [], review: [], ingredientReview: [] };
+  // When no recipe page works, the scraper is broken, not 22 drinks. Report it once
+  // instead of flagging every saved recipe. Drinks without a recipe stay flagged.
+  for (let i = 0; i < candidates.length; i++) await loadRecipe(candidates[i], menuIds[i]);
+  const fetched = candidates.map((cand) => recipes.get(cand.productId));
+  const recipeOutage = candidates.length >= 3 && fetched.every((x) => !complete(x.raw))
+    ? mostCommon(fetched.map((x) => x.error?.message || 'no complete ingredient list returned'))
+    : null;
+
+  const report = { menu, recipeOutage, added: planned.added, duplicates: [], renamed: [], relaunches: planned.relaunches, returned: [], removed: [], prices: [], recipes: [], wording: [], review: [], ingredientReview: [] };
   const pendingIngredients = new Map();
   const imageWrites = [];
   for (let i = 0; i < candidates.length; i++) {
@@ -153,7 +170,6 @@ export async function planRefresh({
 
     const reasons = [];
     const { raw, error: recipeError } = await loadRecipe(cand, id);
-    if (recipeError) reasons.push(`Recipe fetch failed: ${recipeError.message}`);
     if (complete(raw)) {
       const recipeSource = `https://erewhon.com/product/${cand.productId}/${id}`;
       if (!same(entry.ingredients || [], raw)) {
@@ -169,7 +185,9 @@ export async function planRefresh({
       if (!entry.sources.includes(recipeSource)) entry.sources.unshift(recipeSource);
       entry.ingredientsComplete = true;
       entry.ingredientsCheckedAt = now.toISOString();
-    } else reasons.push('Recipe fetch failed: no complete ingredient list returned');
+    } else if (recipeOutage && entry.ingredients?.length) {
+      reasons.push(...(entry.reviewReasons || []).filter(reasonFor('Recipe fetch failed:')));
+    } else reasons.push(`Recipe fetch failed: ${recipeError?.message || 'no complete ingredient list returned'}`);
 
     const unresolved = (entry.ingredients || []).filter((ingredient) => !matchCanon(ingredient));
     for (const raw of unresolved) {
@@ -270,6 +288,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const apply = process.argv.includes('--apply');
     const result = await runRefresh({ apply });
     console.log(`live ${result.menu.smoothieIds.length} | ${apply ? 'APPLIED' : 'dry run'} | recipe changes ${result.report.recipes.length} | review ${result.report.review.length}`);
+    for (const { name, reasons } of result.report.review) console.log(`  ${name}: ${reasons.join(' | ')}`);
+    // The workflow keeps the PR in draft and ends the run red, so the catch-up tick retries.
+    if (result.report.recipeOutage && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'recipe_outage=true\n');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

@@ -33,6 +33,7 @@ test('ingredient parser preserves long rows and nested commas', () => {
 test('browser scrape reads only the observed ingredient panel', async () => {
   let selector = '';
   const page = {
+    on: () => {},
     goto: async () => {},
     getByText: () => ({ first: () => ({ click: async () => {} }) }),
     waitForTimeout: async () => {},
@@ -45,6 +46,27 @@ test('browser scrape reads only the observed ingredient panel', async () => {
   const chromium = { launch: async () => ({ newPage: async () => page, close: async () => {} }) };
   assert.deepEqual(await fetchIngredients('1', 'one', { chromium }), ['Banana', 'Milk']);
   assert.match(selector, /product-tabs-tabpane-nutri/);
+});
+
+test('browser scrape says why an empty ingredient panel failed', async () => {
+  const blocked = (status) => {
+    let onResponse = () => {};
+    const page = {
+      on: (_event, handler) => { onResponse = handler; },
+      goto: async () => { if (status) onResponse({ url: () => 'https://ordersapi.example/v1/getproduct', status: () => status }); },
+      getByText: () => ({ first: () => ({ click: async () => {} }) }),
+      waitForTimeout: async () => {},
+      title: async () => 'Access denied',
+      evaluate: async (fn) => {
+        const previous = globalThis.document;
+        globalThis.document = { querySelector: () => null };
+        try { return fn(); } finally { globalThis.document = previous; }
+      },
+    };
+    return { launch: async () => ({ newPage: async () => page, close: async () => {} }) };
+  };
+  await assert.rejects(fetchIngredients('1', 'one', { chromium: blocked(403) }), /product API returned HTTP 403/);
+  await assert.rejects(fetchIngredients('1', 'one', { chromium: blocked(null) }), /never called .* product API \(page title: Access denied\)/);
 });
 
 test('ingredient parser preserves complete products containing and', () => {
@@ -173,6 +195,21 @@ test('apply retries a failed recipe without erasing it', async (t) => {
   const retried = JSON.parse(await readFile(resolve(root, 'data/smoothies.json'), 'utf8'))[0];
   assert.deepEqual(retried.reviewReasons, []);
   assert.equal(retried.needsReview, false);
+});
+
+test('a recipe outage is reported once and keeps saved recipes unflagged', async (t) => {
+  const root = await fixtureRepo(t);
+  const hits = [hit, { ...hit, objectID: '2', ProductName: 'Two Smoothie' }, { ...hit, objectID: '3', ProductName: 'Three Smoothie' }];
+  const reason = "Erewhon's product API returned HTTP 403";
+  const result = await runRefresh({ repoRoot: root, liveHits: hits, fetchRecipe: async () => { throw new Error(reason); }, fetchImageBytes: async () => ({ status: 'failed', reason: 'http 503' }) });
+  const saved = result.archive.find((s) => s.id === 'one');
+  assert.deepEqual(saved.ingredients, ['Banana']);
+  assert.equal(saved.needsReview, false);
+  assert.equal(result.report.recipeOutage, reason, 'the workflow keeps the PR in draft and ends red on this');
+  assert.ok(result.prBody.includes(`Recipe check failed for every drink:\n- Reason: ${reason}.`));
+  assert.equal(result.prBody.includes('One Smoothie: Recipe fetch failed'), false);
+  const added = result.archive.find((s) => s.name === 'Two Smoothie');
+  assert.ok(added.reviewReasons.includes(`Recipe fetch failed: ${reason}`), 'a new drink has no recipe to keep');
 });
 
 test('hard guard failure leaves every tracked artifact unchanged', async (t) => {

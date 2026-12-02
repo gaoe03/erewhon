@@ -2,9 +2,10 @@ name: refresh smoothies
 
 # Runs on the 1st and 15th (about every two weeks), plus a manual button.
 # The 2nd and 16th are catch-up days that run only if the day before produced no PR.
+# GitHub often starts scheduled runs hours late, more so at the top of the hour.
 on:
   schedule:
-    - cron: '0 14 1,2,15,16 * *'
+    - cron: '17 14 1,2,15,16 * *'
   workflow_dispatch:
   pull_request:
 
@@ -33,7 +34,9 @@ jobs:
           node scripts/build-data.mjs --check
           node scripts/ingredient-audit.mjs --check
 
-  # A catch-up run proceeds only when no refresh since the day before reached its PR step.
+  # A scheduled run proceeds only when no refresh since the day before reached its PR step
+  # and ended green. GitHub can start a tick a day late, so the calendar day cannot tell
+  # a catch-up apart. A red run, such as a recipe outage, leaves the catch-up to retry.
   gate:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -50,15 +53,14 @@ jobs:
           EVENT: ${{ github.event_name }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          day=$(date -u +%d)
-          if [ "$EVENT" != schedule ] || { [ "$day" != 02 ] && [ "$day" != 16 ]; }; then
+          if [ "$EVENT" != schedule ]; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # If GitHub's API fails, run the refresh anyway. An extra run only updates the same PR.
           since=$(date -u -d yesterday +%Y-%m-%d)
           if ! ids=$(gh api "repos/$GH_REPO/actions/workflows/refresh.yml/runs?created=>=$since&per_page=50" \
-              --jq ".workflow_runs[] | select(.id != $RUN_ID and (.event == \"schedule\" or .event == \"workflow_dispatch\")) | .id"); then
+              --jq ".workflow_runs[] | select(.id != $RUN_ID and .conclusion == \"success\" and (.event == \"schedule\" or .event == \"workflow_dispatch\")) | .id"); then
             echo 'Could not list earlier runs. Running the catch-up.'
             echo 'run=true' >> "$GITHUB_OUTPUT"
             exit 0
@@ -76,7 +78,7 @@ jobs:
               exit 0
             fi
           done
-          echo 'No proposal since yesterday. Running the catch-up.'
+          echo 'No proposal since yesterday. Running the refresh.'
           echo 'run=true' >> "$GITHUB_OUTPUT"
 
   refresh:
@@ -114,6 +116,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: run the pipeline
+        id: pipeline
         env:
           ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
           ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
@@ -166,12 +169,12 @@ jobs:
           author: gaoe03 <gaoe2003@gmail.com>
           body-path: pr-body.md
           labels: automated
-          draft: ${{ steps.review.outputs.needed == 'true' }}
+          draft: ${{ steps.review.outputs.needed == 'true' || steps.pipeline.outputs.recipe_outage == 'true' }}
 
       # The action's draft input only applies when creating a PR. An existing
       # proposal must also return to draft when a later refresh needs review.
       - name: keep unresolved proposals in draft
-        if: steps.review.outputs.needed == 'true' && steps.proposal.outputs.pull-request-number
+        if: (steps.review.outputs.needed == 'true' || steps.pipeline.outputs.recipe_outage == 'true') && steps.proposal.outputs.pull-request-number
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.proposal.outputs.pull-request-number }}
@@ -182,7 +185,7 @@ jobs:
 
       # A later run that reaches its PR resolves any earlier crash report.
       - name: close the failure issue after a successful proposal
-        if: steps.proposal.outputs.pull-request-number
+        if: steps.proposal.outputs.pull-request-number && steps.pipeline.outputs.recipe_outage != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -198,6 +201,14 @@ jobs:
       - name: flag unreviewed ingredient mappings
         if: steps.mappings.outcome == 'failure'
         run: echo '::warning title=Ingredient review needed::The draft PR has new ingredient labels to map before merging.'
+
+      # Every recipe page failing means the scraper broke. The draft PR still carries the
+      # menu changes and says why at the top. The red run lets the catch-up tick retry.
+      - name: fail when no recipe page worked
+        if: steps.pipeline.outputs.recipe_outage == 'true'
+        run: |
+          echo '::error title=Recipe check failed::No recipe page worked. See the top of the draft PR for the reason.'
+          exit 1
 
   # A crash, timeout or gate failure before the PR step leaves nothing to review.
   # Open an issue instead. A draft PR with unreviewed labels is not a crash.

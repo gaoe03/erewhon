@@ -1,11 +1,12 @@
 // Phase 4a: fetch a new drink's ingredient list from its PUBLIC product page.
 // The page is client-side rendered, so we render it as a normal visitor with a
 // headless browser, click the INGREDIENTS tab, and read the list. Returns an array
-// of raw ingredient strings (as the archive stores them), or null on failure.
+// of raw ingredient strings (as the archive stores them). On failure it throws an
+// error that says why, and the refresh records that reason for review.
 //
 // Playwright is installed in the GitHub Actions runner, not committed to the repo,
 // so the static site and its Vercel deploy are untouched. Locally, if Playwright is
-// not installed the fetch returns null and the drink lands flagged for review.
+// not installed the fetch fails and the drink lands flagged for review.
 
 import { loadArchiveIngredients } from './enrich.mjs';
 
@@ -72,19 +73,32 @@ export function parseIngredients(block, { matchIngredient = matchCanon } = {}) {
   return clean.length >= 2 && clean.length <= 40 ? clean : null;
 }
 
+const firstLine = (error) => String(error?.message || error).split('\n')[0].slice(0, 160);
+
 export async function fetchIngredients(productId, slug, { timeoutMs = 30000, chromium: injectedChromium, matchIngredient = matchCanon } = {}) {
-  let chromium;
-  if (injectedChromium) chromium = injectedChromium;
-  else try { const pw = await import('playwright'); chromium = pw.chromium || pw.default?.chromium; }
-  catch { return null; }
-  if (!chromium) return null;
+  let chromium = injectedChromium;
+  if (!chromium) {
+    try { const pw = await import('playwright'); chromium = pw.chromium || pw.default?.chromium; }
+    catch { throw new Error('Playwright is not installed'); }
+  }
+  if (!chromium) throw new Error('Playwright is not installed');
   const url = `https://erewhon.com/product/${productId}/${slug}`;
   let browser;
   try { browser = await chromium.launch({ channel: 'chrome' }); } // system Chrome (local)
-  catch { try { browser = await chromium.launch(); } catch { return null; } } // bundled (Actions runner)
+  catch {
+    try { browser = await chromium.launch(); } // bundled (Actions runner)
+    catch (error) { throw new Error(`the browser did not start: ${firstLine(error)}`); }
+  }
   try {
     const page = await browser.newPage();
-    await page.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs });
+    // The page loads the recipe from Erewhon's product API after it renders.
+    // That call's status explains an empty ingredients panel.
+    let productApi = null;
+    page.on('response', (response) => { if (response.url().includes('/getproduct')) productApi = response.status(); });
+    let response;
+    try { response = await page.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs }); }
+    catch (error) { throw new Error(`the product page did not load: ${firstLine(error)}`); }
+    if (response && !response.ok()) throw new Error(`the product page returned HTTP ${response.status()}`);
     try { await page.getByText(/^\s*ingredients\s*$/i).first().click({ timeout: 5000 }); } catch { /* tab already shown */ }
     await page.waitForTimeout(1200);
     const block = await page.evaluate(() => {
@@ -92,7 +106,13 @@ export async function fetchIngredients(productId, slug, { timeoutMs = 30000, chr
       if (!panel) return '';
       return (panel.innerText || '').trim();
     });
-    return parseIngredients(block, { matchIngredient });
-  } catch { return null; }
-  finally { await browser.close(); }
+    if (!block) {
+      if (productApi !== null && productApi >= 400) throw new Error(`Erewhon's product API returned HTTP ${productApi}`);
+      if (productApi === null) throw new Error(`the page never called Erewhon's product API (page title: ${(await page.title()) || 'none'})`);
+      throw new Error('the ingredients panel was empty');
+    }
+    const parsed = parseIngredients(block, { matchIngredient });
+    if (!parsed) throw new Error(`the ingredients panel did not parse: ${block.slice(0, 80).replace(/\s+/g, ' ')}`);
+    return parsed;
+  } finally { await browser.close(); }
 }
