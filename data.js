@@ -4830,17 +4830,17 @@ window.SMOOTHIES = [
     "image": "img/little-sweet-retreat-by-canyon-ranch.png",
     "name": "Little Sweet Retreat By Canyon Ranch",
     "collaborator": "Canyon Ranch",
-    "collabType": "unknown",
+    "collabType": "brand",
     "sortKey": 2026.958,
     "date": "Dec 2026",
     "dateKind": "first-seen",
     "era": "2026",
-    "status": "unknown",
+    "status": "limited",
     "firstSeen": "2026-12-03",
     "lastSeen": "2026-12-03",
     "price": "$12.00",
-    "color": "#E7DFCF",
-    "colorDark": "#B7A98C",
+    "color": "#A97B60",
+    "colorDark": "#74513C",
     "ingredients": [
       "Organic Coconut Milk",
       "Organic Cacao Powder",
@@ -4857,10 +4857,8 @@ window.SMOOTHIES = [
       "https://erewhon.com/product/8595391000/little-sweet-retreat-by-canyon-ranch"
     ],
     "subcategory": "Signatures",
-    "needsReview": true,
-    "reviewReasons": [
-      "New archive entry needs editorial review"
-    ],
+    "needsReview": false,
+    "reviewReasons": [],
     "productIds": [
       "8595391000"
     ],
