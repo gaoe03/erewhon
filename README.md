@@ -170,6 +170,6 @@ Before merging a refresh:
 
 An unchanged successful check may still update the menu's check date. This keeps the date tied to an actual accepted check. Scheduled frequency and human review determine how fresh the published menu is.
 
-The refresh workflow validates both the starting archive and the proposed result before opening a pull request. Pull requests also have a separate validation job when GitHub emits a pull request event.
+The refresh workflow validates both the starting archive and the proposed result before opening a pull request. Pull requests get no separate GitHub check, because GitHub holds checks on pull requests its own bot opens. Run the offline checks locally before pushing review changes to a refresh pull request.
 
 Historical sources are not all complete. Matching every stored ingredient does not prove an old recipe has no missing ingredients. The ingredient audit checks interpretation of the stored lists, not the completeness of every historical source. Newly downloaded photos retain their original dimensions and compression, with the correct file extension.

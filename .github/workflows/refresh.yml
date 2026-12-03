@@ -7,38 +7,22 @@ on:
   schedule:
     - cron: '17 14 1,2,15,16 * *'
   workflow_dispatch:
-  pull_request:
 
 permissions:
   contents: read
 
 # Never let a scheduled run and a manual run overlap on the shared refresh branch.
+# There is no pull request trigger. GitHub holds checks on PRs its own bot opens,
+# and the refresh job below runs the same tests before it opens the PR.
 concurrency:
-  group: refresh-${{ github.event.pull_request.number || 'scheduled' }}
+  group: refresh
   cancel-in-progress: false
 
 jobs:
-  validate:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: run offline pipeline tests
-        run: node --test tests/*.test.mjs
-      - name: validate archive and generated data
-        run: |
-          node scripts/health.mjs
-          node scripts/build-data.mjs --check
-          node scripts/ingredient-audit.mjs --check
-
   # A scheduled run proceeds only when no refresh since the day before reached its PR step
   # and ended green. GitHub can start a tick a day late, so the calendar day cannot tell
   # a catch-up apart. A red run, such as a recipe outage, leaves the catch-up to retry.
   gate:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -159,9 +143,6 @@ jobs:
             data/menu.json
             data.js
             img/**
-          # A personal token lets the PR checks start on their own. Without the
-          # secret, GitHub holds them for approval and marks them failed on close.
-          token: ${{ secrets.REFRESH_PAT || github.token }}
           branch: smoothie-refresh
           title: Menu refresh from the tonic bar
           commit-message: refresh smoothies
