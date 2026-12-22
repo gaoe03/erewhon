@@ -4870,31 +4870,47 @@
     "image": "img/brown-suga-smoothie-by-lizzo.png",
     "name": "Brown Suga Smoothie by Lizzo",
     "collaborator": "Lizzo",
-    "collabType": "unknown",
+    "collabType": "celebrity",
     "sortKey": 2026.958,
     "date": "Dec 2026",
     "dateKind": "first-seen",
     "era": "2026",
-    "status": "unknown",
+    "status": "limited",
     "firstSeen": "2026-12-16",
     "lastSeen": "2026-12-16",
     "price": "$20.00",
-    "color": "#E7DFCF",
-    "colorDark": "#B7A98C",
-    "ingredients": [],
-    "ingredientsComplete": false,
+    "color": "#D3B893",
+    "colorDark": "#A07C52",
+    "ingredients": [
+      "Malk Oat Milk",
+      "Organic Maple Syrup",
+      "Erewhon A2 Whey Protein",
+      "Organic Tocos",
+      "Raw Organic Cashew Butter",
+      "Organic Cinnamon",
+      "Organic Yogurt",
+      "Sea Salt",
+      "Organic Banana",
+      "Organic Nutmeg",
+      "Purely Elizabeth Cinnamon Toast Protein Ancient Grain Granola",
+      "Organic Ginger",
+      "Organic Superfood Caramel",
+      "Organic Dairy Cream Swirl",
+      "Regenerative Organic Coconut Brown Sugar",
+      "Eidon Silica"
+    ],
+    "ingredientsComplete": true,
     "notes": "",
     "sources": [
       "https://erewhon.com/product/8596541000/brown-suga-smoothie-by-lizzo"
     ],
     "subcategory": "Signatures",
-    "needsReview": true,
-    "reviewReasons": [
-      "New archive entry needs editorial review",
-      "Recipe fetch failed: the ingredients panel was empty"
-    ],
+    "needsReview": false,
+    "reviewReasons": [],
     "productIds": [
       "8596541000"
-    ]
+    ],
+    "ingredientsSource": "https://erewhon.com/product/8596541000/brown-suga-smoothie-by-lizzo",
+    "ingredientsCheckedAt": "2026-12-22T17:50:00.000Z"
   }
 ]

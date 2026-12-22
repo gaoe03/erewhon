@@ -46,6 +46,9 @@ test('ingredient proposals preserve intended identity and form', () => {
     ['Organic Coconut Whipped Cream', 'coconut-whip'],
     ['Organic Chai', 'chai'],
     ['Organic Almond Extract', 'almond-extract'],
+    ['Raw Organic Cashew Butter', 'cashew-butter'],
+    ['Organic Nutmeg', 'nutmeg'],
+    ['Regenerative Organic Coconut Brown Sugar', 'coconut-sugar'],
   ]);
   for (const [raw, expected] of fixtures) assert.equal(ingredients.suggestCanon(raw), expected, raw);
 });
