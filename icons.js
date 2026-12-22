@@ -480,6 +480,12 @@
       <path d="M28 38 C30 41 32 43 35 44" stroke="#8A5A3B" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
       <path d="M29 20 C28 13 25 9 21 6 M32 19 C32 12 33 8 35 5 M32 20 C35 14 39 11 43 8" stroke="#5E8C4F" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 
+    coconutSugar: `
+      <path d="M12 34 C18 18 46 18 52 34 Z" fill="${C.wheat}" ${S}/>
+      <path d="M24 28 h.01 M31 25 h.01 M38 28 h.01 M28 31 h.01 M35 31 h.01 M43 31 h.01" stroke="${C.cocoa}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M8 34 H56 C56 48 46 57 32 57 C18 57 8 48 8 34 Z" fill="${C.cocoa}" ${S}/>
+      <path d="M12 37 H52" stroke="${C.white}" stroke-width="4" stroke-linecap="round"/>`,
+
     maple: `
       <path d="M27 8 H37 V14 H27 Z" fill="${C.cocoa}" ${S}/>
       <path d="M26 14 H38 L40 22 H24 Z" fill="${C.tan}" ${S}/>
@@ -889,6 +895,15 @@
       <path d="M0 -14 C8 -8 8 9 0 14 C-8 9 -8 -8 0 -14 Z" fill="#D9B98C" stroke="#2A2118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M0 -10 V11" stroke="#2A2118" stroke-width="2" stroke-linecap="round" opacity=".55"/>
       </g>`,
+    cashewbutter: `
+      <path d="M14 24 H40 V48 C40 53 35 56 27 56 C19 56 14 53 14 48 Z" fill="${C.wheat}" ${S}/>
+      <path d="M12 16 H42 V24 H12 Z" fill="${C.tan}" ${S}/>
+      <path d="M20 33 C18 45 27 52 35 47 C38 45 36 40 32 41 C28 42 27 38 28 34 C29 29 21 28 20 33 Z" fill="${C.cream}" ${S}/>`,
+    nutmeg: `
+      <ellipse cx="25" cy="27" rx="13" ry="17" transform="rotate(-24 25 27)" fill="${C.brown}" ${S}/>
+      <path d="M19 17 C17 25 20 33 26 39 M27 15 C25 22 27 30 32 35" fill="none" stroke="${C.cocoa}" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="43" cy="44" r="13" fill="${C.tan}" ${S}/>
+      <path d="M36 40 C40 44 38 48 41 52 M42 35 C41 40 46 42 44 48 M49 39 C47 43 51 46 48 50" fill="none" stroke="${C.brown}" stroke-width="2.6" stroke-linecap="round"/>`,
     walnut: `
       <path d="M32 8 C17 8 8 20 8 33 C8 47 19 57 32 57 C45 57 56 47 56 33 C56 20 47 8 32 8 Z" fill="#C68A4F" stroke="#2A2118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M32 10 V55" stroke="#2A2118" stroke-width="2.5" stroke-linecap="round"/>
