@@ -1,6 +1,8 @@
 // Phase 4a: fetch a new drink's ingredient list from its PUBLIC product page.
 // The page is client-side rendered, so we render it as a normal visitor with a
-// headless browser, click the INGREDIENTS tab, and read the list. Returns an array
+// headless browser. The page loads its own product record, and the recipe is read
+// from that record, so a page redesign cannot hide it. If the record has no recipe,
+// we open the Ingredients section and read it there. Returns an array
 // of raw ingredient strings (as the archive stores them). On failure it throws an
 // error that says why, and the refresh records that reason for review.
 //
@@ -91,28 +93,36 @@ export async function fetchIngredients(productId, slug, { timeoutMs = 30000, chr
   }
   try {
     const page = await browser.newPage();
-    // The page loads the recipe from Erewhon's product API after it renders.
-    // That call's status explains an empty ingredients panel.
+    // We only read the answer to the product call the page makes itself.
     let productApi = null;
-    page.on('response', (response) => { if (response.url().includes('/getproduct')) productApi = response.status(); });
+    let productRecord = null;
+    page.on('response', (response) => {
+      if (!response.url().includes('/getproduct')) return;
+      productApi = response.status();
+      productRecord = response.json().then((body) => body?.product, () => null);
+    });
     let response;
     try { response = await page.goto(url, { waitUntil: 'networkidle', timeout: timeoutMs }); }
     catch (error) { throw new Error(`the product page did not load: ${firstLine(error)}`); }
     if (response && !response.ok()) throw new Error(`the product page returned HTTP ${response.status()}`);
-    try { await page.getByText(/^\s*ingredients\s*$/i).first().click({ timeout: 5000 }); } catch { /* tab already shown */ }
-    await page.waitForTimeout(1200);
-    const block = await page.evaluate(() => {
-      const panel = document.querySelector('#product-tabs-tabpane-nutri, [role="tabpanel"][aria-labelledby="product-tabs-tab-nutri"]');
-      if (!panel) return '';
-      return (panel.innerText || '').trim();
-    });
+    const product = await productRecord;
+    let block = String(product?.internal_product_id) === String(productId) ? String(product.ingredients || '').trim() : '';
+    if (!block) {
+      const heading = page.getByRole('button', { name: /^\s*ingredients\s*$/i }).first();
+      try {
+        if (await heading.getAttribute('aria-expanded', { timeout: 5000 }) !== 'true') await heading.click({ timeout: 5000 });
+        await page.waitForTimeout(1200);
+        // The open section holds the heading button and the recipe under it.
+        block = await heading.evaluate((button) => (button.nextElementSibling?.innerText || '').trim());
+      } catch { /* the page has no Ingredients section */ }
+    }
     if (!block) {
       if (productApi !== null && productApi >= 400) throw new Error(`Erewhon's product API returned HTTP ${productApi}`);
       if (productApi === null) throw new Error(`the page never called Erewhon's product API (page title: ${(await page.title()) || 'none'})`);
-      throw new Error('the ingredients panel was empty');
+      throw new Error('neither the product API nor the page listed any ingredients');
     }
     const parsed = parseIngredients(block, { matchIngredient });
-    if (!parsed) throw new Error(`the ingredients panel did not parse: ${block.slice(0, 80).replace(/\s+/g, ' ')}`);
+    if (!parsed) throw new Error(`the ingredient list did not parse: ${block.slice(0, 80).replace(/\s+/g, ' ')}`);
     return parsed;
   } finally { await browser.close(); }
 }

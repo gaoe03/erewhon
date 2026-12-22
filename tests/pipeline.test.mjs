@@ -30,43 +30,52 @@ test('ingredient parser preserves long rows and nested commas', () => {
   assert.equal(parseIngredients('Ingredients: Apple (juice, Banana'), null);
 });
 
-test('browser scrape reads only the observed ingredient panel', async () => {
-  let selector = '';
+// A stand-in for the product page since its Dec 2026 redesign. `api` is the page's own product
+// call and `section` is the text under its Ingredients heading. The old tab panel is gone.
+function productPage({ api = null, section = null, title = 'Erewhon' } = {}) {
+  let onResponse = () => {};
+  let open = false;
+  const heading = {
+    getAttribute: async () => { if (section === null) throw new Error('no such button'); return String(open); },
+    click: async () => { open = true; },
+    evaluate: async (fn) => fn({ nextElementSibling: open ? { innerText: section } : null }),
+  };
   const page = {
-    on: () => {},
-    goto: async () => {},
-    getByText: () => ({ first: () => ({ click: async () => {} }) }),
+    on: (_event, handler) => { onResponse = handler; },
+    goto: async () => {
+      if (api) onResponse({ url: () => 'https://ordersapi.example/v1/getproduct', status: () => api.status, json: async () => JSON.parse(api.body) });
+    },
+    getByRole: () => ({ first: () => heading }),
+    getByText: () => ({ first: () => heading }),
     waitForTimeout: async () => {},
+    title: async () => title,
     evaluate: async (fn) => {
       const previous = globalThis.document;
-      globalThis.document = { querySelector(value) { selector = value; return { innerText: 'Ingredients: Banana, Milk. Contains: Milk' }; } };
+      globalThis.document = { querySelector: () => null };
       try { return fn(); } finally { globalThis.document = previous; }
     },
   };
-  const chromium = { launch: async () => ({ newPage: async () => page, close: async () => {} }) };
-  assert.deepEqual(await fetchIngredients('1', 'one', { chromium }), ['Banana', 'Milk']);
-  assert.match(selector, /product-tabs-tabpane-nutri/);
+  return { launch: async () => ({ newPage: async () => page, close: async () => {} }) };
+}
+const productBody = (ingredients, id = '1') => ({ status: 200, body: JSON.stringify({ product: { internal_product_id: id, ingredients } }) });
+
+test('recipe scrape reads the product record the page loads', async () => {
+  const chromium = productPage({ api: productBody('Malk Oat Milk, Organic Banana, Sea Salt. Contains: Oats') });
+  assert.deepEqual(await fetchIngredients('1', 'one', { chromium }), ['Malk Oat Milk', 'Organic Banana', 'Sea Salt']);
 });
 
-test('browser scrape says why an empty ingredient panel failed', async () => {
-  const blocked = (status) => {
-    let onResponse = () => {};
-    const page = {
-      on: (_event, handler) => { onResponse = handler; },
-      goto: async () => { if (status) onResponse({ url: () => 'https://ordersapi.example/v1/getproduct', status: () => status }); },
-      getByText: () => ({ first: () => ({ click: async () => {} }) }),
-      waitForTimeout: async () => {},
-      title: async () => 'Access denied',
-      evaluate: async (fn) => {
-        const previous = globalThis.document;
-        globalThis.document = { querySelector: () => null };
-        try { return fn(); } finally { globalThis.document = previous; }
-      },
-    };
-    return { launch: async () => ({ newPage: async () => page, close: async () => {} }) };
-  };
-  await assert.rejects(fetchIngredients('1', 'one', { chromium: blocked(403) }), /product API returned HTTP 403/);
-  await assert.rejects(fetchIngredients('1', 'one', { chromium: blocked(null) }), /never called .* product API \(page title: Access denied\)/);
+test('recipe scrape falls back to the closed Ingredients section', async () => {
+  const section = 'Malk Oat Milk, Organic Banana';
+  for (const api of [productBody(''), productBody('Wrong Drink, Other Milk', '2'), { status: 200, body: 'not json' }]) {
+    assert.deepEqual(await fetchIngredients('1', 'one', { chromium: productPage({ api, section }) }), ['Malk Oat Milk', 'Organic Banana']);
+  }
+});
+
+test('recipe scrape says why it found nothing', async () => {
+  const scrape = (page) => fetchIngredients('1', 'one', { chromium: productPage(page) });
+  await assert.rejects(scrape({ api: { status: 403, body: '{}' } }), /product API returned HTTP 403/);
+  await assert.rejects(scrape({ title: 'Access denied' }), /never called .* product API \(page title: Access denied\)/);
+  await assert.rejects(scrape({ api: productBody('') }), /neither the product API nor the page listed any ingredients/);
 });
 
 test('ingredient parser preserves complete products containing and', () => {
