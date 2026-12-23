@@ -77,10 +77,13 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      issues: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep the write token off the disk while the scraper and its packages run.
+          # The pull request step brings its own.
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -136,7 +139,7 @@ jobs:
       # the ephemeral package.json out of the commit. Merging deploys via Vercel.
       - name: open a pull request if anything changed
         id: proposal
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           add-paths: |
             data/smoothies.json
@@ -164,19 +167,6 @@ jobs:
             gh pr ready "$PR_NUMBER" --undo
           fi
 
-      # A later run that reaches its PR resolves any earlier crash report.
-      - name: close the failure issue after a successful proposal
-        if: steps.proposal.outputs.pull-request-number && steps.pipeline.outputs.recipe_outage != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR_URL: ${{ steps.proposal.outputs.pull-request-url }}
-        run: |
-          number=$(gh issue list --state open --search '"Smoothie refresh failed" in:title' --json number --jq '.[0].number // empty')
-          if [ -n "$number" ]; then
-            gh issue close "$number" --comment "A later refresh succeeded and updated $PR_URL."
-          fi
-
       # New labels are normal review work, not a crash. The PR stays a draft and its
       # body lists the labels, so the run ends green with a warning. Red means broken.
       - name: flag unreviewed ingredient mappings
@@ -191,29 +181,43 @@ jobs:
           echo '::error title=Recipe check failed::No recipe page worked. See the top of the draft PR for the reason.'
           exit 1
 
-  # A crash, timeout or gate failure before the PR step leaves nothing to review.
-  # Open an issue instead. A draft PR with unreviewed labels is not a crash.
+  # Any red refresh opens an issue, with or without a draft PR. The PR of a recipe outage
+  # looks like ordinary review work, so on its own it can sit unseen. A draft PR with only
+  # unreviewed labels is green. A good refresh closes the issue.
   # This runs as its own job because steps inside a timed-out job may never run.
   report:
     needs: [gate, refresh]
     if: >-
-      always() && (needs.gate.result == 'failure'
-      || ((needs.refresh.result == 'failure' || needs.refresh.result == 'cancelled') && needs.refresh.outputs.pr == ''))
+      always() && (needs.gate.result == 'failure' || needs.refresh.result != 'skipped')
     runs-on: ubuntu-latest
     permissions:
       issues: write
     steps:
-      - name: open or update the failure issue
+      - name: open, update or close the failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT: ${{ github.event_name }}
           OWNER: ${{ github.repository_owner }}
+          REFRESH: ${{ needs.refresh.result }}
+          PR: ${{ needs.refresh.outputs.pr }}
         run: |
           title='Smoothie refresh failed'
-          body="The $EVENT refresh stopped before it opened a pull request. Logs: $RUN_URL"
-          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          # Lists the open issues instead of searching, because a new issue can take a while to
+          # show up in search. Later failures then always comment on the one open issue.
+          number=$(gh issue list --state open --limit 200 --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ "$REFRESH" = success ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "A later refresh succeeded${PR:+ and updated #$PR}."
+            fi
+            exit 0
+          fi
+          if [ -n "$PR" ]; then
+            body="The $EVENT refresh failed. It still updated #$PR, and the top of that pull request says what went wrong. Logs: $RUN_URL"
+          else
+            body="The $EVENT refresh stopped before it opened a pull request. Logs: $RUN_URL"
+          fi
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "$body"
           else
