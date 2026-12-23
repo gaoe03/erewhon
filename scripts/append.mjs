@@ -4,13 +4,13 @@
 //  relaunch   -> add a new edition and preserve the reused id in the older history
 //  new        -> add, with mechanical fields filled and ingredients left for review
 // Photos are fetched and staged by run.mjs, which sets image once a download succeeds.
-import { normName } from './dedupe.mjs';
+import { makerOf, normName } from './dedupe.mjs';
 
 export const slugify = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 export function makeNewEntry(cand, slug, now = new Date()) {
   const seen = now.toISOString().slice(0, 10);
-  const namedCollab = cand.name.match(/\bby (.+)$/i)?.[1] || '';
+  const namedCollab = makerOf(cand.name);
   const collab = namedCollab || (/^erewhon$/i.test(cand.brand) ? '' : cand.brand);
   return {
     id: slug,
@@ -81,7 +81,7 @@ export function planClassifications(archive, candidates, classifications, { now 
       // productIds history while the current productId points to the live edition.
       const prev = bySlug[cls.reusedFrom];
       fromName = prev ? prev.name : cls.reusedFrom;
-      relaunches.push({ id: slug, name: cand.name, productId: cand.productId, fromId: cls.reusedFrom, fromName, compared: !cls.uncompared });
+      relaunches.push({ id: slug, name: cand.name, productId: cand.productId, fromId: cls.reusedFrom, fromName, compared: !cls.uncompared, otherMaker: Boolean(cls.otherMaker) });
       if (prev && prev.productId === cand.productId) {
         prev.productIds = [...new Set([...(prev.productIds || []), prev.productId].filter(Boolean))];
         prev.productId = '';

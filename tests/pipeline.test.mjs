@@ -424,6 +424,60 @@ test('a reused listing with a changed recipe is a new edition called out in the 
   assert.match(result.prBody, /Uno Smoothie took over the listing of One Smoothie/);
 });
 
+// Two collaborations can share a base name. Each one is its own drink.
+async function glowRepo(t) {
+  const root = await fixtureRepo(t);
+  const [one] = JSON.parse(await readFile(resolve(root, 'data/smoothies.json'), 'utf8'));
+  await writeFile(resolve(root, 'data/smoothies.json'), JSON.stringify([{ ...one, name: 'Glow Smoothie by Ann', collaborator: 'Ann' }]));
+  return root;
+}
+const glow = (pid, maker) => ({ ...hit, objectID: pid, ProductName: `Glow Smoothie by ${maker}`, DisplayPrice: '25.00' });
+
+test('a second collaboration with the same base name is a new drink and the first stays unchanged', async (t) => {
+  const root = await glowRepo(t);
+  const [ann] = JSON.parse(await readFile(resolve(root, 'data/smoothies.json'), 'utf8'));
+  const result = await runRefresh({ repoRoot: root, liveHits: [glow('2', 'Bob')], fetchRecipe: async () => ['Mango', 'Milk'] });
+  assert.deepEqual(result.archive.map((s) => s.id), ['one', 'glow-smoothie-by-bob']);
+  assert.deepEqual(result.archive[0], ann);
+  assert.deepEqual(result.menu.smoothieIds, ['glow-smoothie-by-bob']);
+  assert.match(result.prBody, /New archive entries:\n- Glow Smoothie by Bob/);
+  assert.match(result.prBody, /No longer on the current Grove menu:\n- Glow Smoothie by Ann/);
+});
+
+test('a second collaboration on the first one\'s listing is still a new drink, even with the same recipe', async (t) => {
+  const root = await glowRepo(t);
+  const [ann] = JSON.parse(await readFile(resolve(root, 'data/smoothies.json'), 'utf8'));
+  const result = await runRefresh({ repoRoot: root, liveHits: [glow('1', 'Bob')], fetchRecipe: async () => ann.ingredients.concat('Milk') });
+  assert.deepEqual(result.archive.map((s) => s.id), ['one', 'glow-smoothie-by-bob']);
+  assert.deepEqual(result.archive[0], { ...ann, productId: '' }, 'only the listing id moves to the new drink');
+  assert.match(result.prBody, /Glow Smoothie by Bob took over the listing of Glow Smoothie by Ann\. The name credits someone else/);
+  const same = await runRefresh({ repoRoot: root, liveHits: [glow('1', 'Bob')], fetchRecipe: async () => ann.ingredients });
+  assert.equal(same.archive[0].price, ann.price);
+});
+
+test('two collaborations with one base name can be on the menu together', async (t) => {
+  const root = await glowRepo(t);
+  const result = await runRefresh({ repoRoot: root, liveHits: [glow('1', 'Ann'), glow('2', 'Bob')], fetchRecipe: async (pid) => (pid === '1' ? ['Banana', 'Milk'] : ['Mango', 'Milk']) });
+  assert.deepEqual(result.menu.smoothieIds, ['one', 'glow-smoothie-by-bob']);
+});
+
+test('the same collaborator written another way is still the same drink', () => {
+  const drink = { id: 'a', productId: '1', name: 'Glow Smoothie by Ann Lee', collaborator: 'Ann Lee × Acme Labs' };
+  for (const name of ['Glow Smoothie', 'Glow Smoothie by Ann Lee', 'Glow Smoothie By ANN LEE', 'Glow by Ann', 'Glow Smoothie by Acme Labs']) {
+    assert.equal(classify({ productId: '1', name }, [drink]).action, 'still-live', name);
+    assert.equal(classify({ productId: '2', name }, [drink]).matchId, 'a', name);
+  }
+  // The archive can credit a collaborator its drink name leaves out.
+  const unnamed = { id: 'm', productId: '3', name: 'Vanilla Matcha Smoothie', collaborator: 'Lori Harvey' };
+  assert.equal(classify({ productId: '4', name: 'Vanilla Matcha Smoothie by Lori Harvey' }, [unnamed]).matchId, 'm');
+  assert.equal(classify({ productId: '4', name: 'Vanilla Matcha Smoothie by Bob' }, [unnamed]).action, 'new');
+});
+
+test('every archived drink still matches itself by name', async () => {
+  const archive = JSON.parse(await readFile(new URL('../data/smoothies.json', import.meta.url), 'utf8'));
+  for (const s of archive) assert.equal(classify({ productId: 'unseen', name: s.name }, archive).matchId, s.id, s.name);
+});
+
 const twoHit = { ...newHit, ImageFileName: 'https://example.test/2.jpg' };
 const photo = async () => ({ status: 'downloaded', bytes: jpgBytes, extension: 'jpg' });
 const recipesByListing = (byPid) => async (pid) => byPid[pid];

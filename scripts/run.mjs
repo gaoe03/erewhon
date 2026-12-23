@@ -49,7 +49,9 @@ function makePrBody(report) {
     ...report.duplicates.flatMap((x) => [`- ${x.entry.name}`, ...x.candidates.map((c) => `  - ${describeCandidate(c)}`),
       ...(x.error ? [`  - Jev check unavailable: ${x.error}. Every match above is flagged.`] : [])]), '');
   if (report.relaunches.length) body.push('New editions on a reused Erewhon listing:',
-    ...report.relaunches.map((x) => `- ${x.name} took over the listing of ${x.fromName}. ${x.compared
+    ...report.relaunches.map((x) => `- ${x.name} took over the listing of ${x.fromName}. ${x.otherMaker
+      ? 'The name credits someone else, so it is saved as a new drink.'
+      : x.compared
       ? 'The recipe changed, so it is saved as a new drink.'
       : 'The recipe could not be compared, so it is saved as a new drink and flagged.'} Merge them if it is only a rename.`), '');
   if (report.renamed.length) body.push('Renamed on the menu, kept as the same drink:',
@@ -117,7 +119,8 @@ export async function planRefresh({
   const recipeKey = (list) => list.map(ingredientLabelKey).sort().join('|');
   for (let i = 0; i < candidates.length; i++) {
     const cls = classifications[i];
-    if (cls.action !== 'relaunch') continue;
+    // Someone else's name on the listing is a new drink even when the recipe is the same.
+    if (cls.action !== 'relaunch' || cls.otherMaker) continue;
     const prev = original.find((s) => s.id === cls.reusedFrom);
     const { raw } = await loadRecipe(candidates[i], menuIdFor(candidates[i], cls));
     if (!prev?.ingredients?.length || !complete(raw)) classifications[i] = { ...cls, uncompared: true };

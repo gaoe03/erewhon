@@ -16,17 +16,34 @@ export function normName(name) {
     .trim();
 }
 
+// The credited collaborator, such as Ann in "Glow Smoothie by Ann".
+export const makerOf = (name) => String(name).match(/\bby (.+)$/i)?.[1] || '';
+
+const words = (text) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+// normName drops the collaborator, so two collaborations can share a base name. A listing
+// that credits someone the archived drink does not is another drink. A shorter or longer
+// form of one name, such as Lifeway and Lifeway Foods, is the same collaborator.
+function otherMaker(cand, drink) {
+  const listed = words(makerOf(cand.name));
+  if (!listed.length) return false;
+  return ![makerOf(drink.name), ...(drink.collaborator || '').split('×')].map(words).filter((known) => known.length)
+    .some((known) => listed.every((w) => known.includes(w)) || known.every((w) => listed.includes(w)));
+}
+
 // returns one of: skip | still-live | relaunch | rename | new
 export function classify(cand, archive) {
   if (EXCLUDE.has(cand.productId)) return { action: 'skip', reason: 'exclude list' };
 
-  const sameName = archive.find((s) => normName(s.name) === normName(cand.name));
+  const sameBase = (s) => normName(s.name) === normName(cand.name);
+  const sameDrink = (s) => sameBase(s) && !otherMaker(cand, s);
+  const sameName = archive.find(sameDrink);
   const byPid = archive.filter((s) => s.productId && s.productId === cand.productId);
   if (byPid.length) {
-    const sameEdition = byPid.find((s) => normName(s.name) === normName(cand.name));
+    const sameEdition = byPid.find(sameDrink);
     if (sameEdition) return { action: 'still-live', matchId: sameEdition.id };
     if (sameName) return { action: 'rename', matchId: sameName.id, reusedFrom: byPid[0].id };
-    return { action: 'relaunch', reusedFrom: byPid[0].id };
+    return { action: 'relaunch', reusedFrom: byPid[0].id, ...(byPid.some(sameBase) ? { otherMaker: true } : {}) };
   }
 
   // no id match: fall back to fuzzy name, mainly to catch legacy entries with no productId
