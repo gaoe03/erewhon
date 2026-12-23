@@ -12,7 +12,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$20.00",
     "color": "#B08968",
     "colorDark": "#7A5640",
@@ -96,7 +96,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6852841000/activated-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -112,7 +112,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$16.00",
     "color": "#B08968",
     "colorDark": "#7A5640",
@@ -145,7 +145,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6852941000/almond-butter-blast",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -161,7 +161,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$13.00",
     "color": "#F3EADA",
     "colorDark": "#CDB892",
@@ -199,7 +199,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6852891000/body-ecology-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -308,7 +308,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$19.00",
     "color": "#B08968",
     "colorDark": "#7A5640",
@@ -372,7 +372,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6853361000/maca-bomb",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -388,7 +388,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$18.00",
     "color": "#9DB868",
     "colorDark": "#5E8C4F",
@@ -430,7 +430,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6855121000/matchacado-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -446,7 +446,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$19.00",
     "color": "#9DB868",
     "colorDark": "#5E8C4F",
@@ -493,7 +493,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6853391000/mint-chip-energizer",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -509,7 +509,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$16.00",
     "color": "#B08968",
     "colorDark": "#7A5640",
@@ -543,7 +543,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6852881000/peanut-butter-blast",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -559,7 +559,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$13.00",
     "color": "#E687AE",
     "colorDark": "#C2517F",
@@ -593,7 +593,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6852911000/pitaya-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -639,7 +639,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$22.00",
     "color": "#F2A7BB",
     "colorDark": "#C76A86",
@@ -687,7 +687,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6853501000/strawberry-probiotic-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -703,7 +703,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$19.00",
     "color": "#7BA48E",
     "colorDark": "#4C7A62",
@@ -754,7 +754,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6860971000/the-goddess-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -770,7 +770,7 @@ window.SMOOTHIES = [
     "era": "Undated house staples",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$16.00",
     "color": "#F0B45A",
     "colorDark": "#D88A35",
@@ -812,7 +812,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/6853031000/turmeric-crush",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -897,7 +897,7 @@ window.SMOOTHIES = [
     "era": "2022",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$20.00",
     "color": "#F3EADA",
     "colorDark": "#CDB892",
@@ -939,7 +939,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/7784411000/coconut-cloud-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -1017,7 +1017,7 @@ window.SMOOTHIES = [
     "era": "2022",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$21.00",
     "color": "#F2A7BB",
     "colorDark": "#C76A86",
@@ -1066,7 +1066,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/7791691000/strawberry-glaze-skin-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -1416,7 +1416,7 @@ window.SMOOTHIES = [
     "era": "2023",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$21.00",
     "color": "#F0B45A",
     "colorDark": "#D88A35",
@@ -1466,7 +1466,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/7879461000/malibu-mango-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -1482,7 +1482,7 @@ window.SMOOTHIES = [
     "era": "2023",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$18.00",
     "color": "#8FB3DC",
     "colorDark": "#4F7BC0",
@@ -1534,7 +1534,7 @@ window.SMOOTHIES = [
         ]
       }
     ],
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "ingredientsSource": "https://erewhon.com/product/7805821000/post-workout-smoothie"
   },
   {
@@ -2622,7 +2622,7 @@ window.SMOOTHIES = [
     "era": "2024",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$21.00",
     "color": "#9DB868",
     "colorDark": "#5E8C4F",
@@ -2672,7 +2672,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/8359071000/vanilla-matcha-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -2758,7 +2758,7 @@ window.SMOOTHIES = [
     "era": "2024",
     "status": "permanent",
     "firstSeen": "",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$20.00",
     "color": "#F2A7BB",
     "colorDark": "#C76A86",
@@ -2805,7 +2805,7 @@ window.SMOOTHIES = [
       }
     ],
     "ingredientsSource": "https://erewhon.com/product/8343881000/raw-farms-strawberry-smoothie",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z",
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z",
     "reviewReasons": [],
     "needsReview": false
   },
@@ -4423,7 +4423,7 @@ window.SMOOTHIES = [
     "era": "2026",
     "status": "limited",
     "firstSeen": "2026-08-15",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$22.00",
     "color": "#E2C75E",
     "colorDark": "#A88C2A",
@@ -4458,7 +4458,7 @@ window.SMOOTHIES = [
       "8568771000"
     ],
     "ingredientsSource": "https://erewhon.com/product/8568771000/gary-brecka-s-perfect-amino-passionfruit-lemonade",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z"
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z"
   },
   {
     "id": "the-fig-sea-salt-smoothie",
@@ -4609,7 +4609,7 @@ window.SMOOTHIES = [
     "era": "2026",
     "status": "limited",
     "firstSeen": "2026-10-02",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$11.00",
     "color": "#8FB3DC",
     "colorDark": "#4F7BC0",
@@ -4639,7 +4639,7 @@ window.SMOOTHIES = [
       "8587671000"
     ],
     "ingredientsSource": "https://erewhon.com/product/8587671000/the-spirulina-cleanse-by-true-botanicals",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z"
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z"
   },
   {
     "id": "midnight-sun-by-zara-larsson",
@@ -4706,7 +4706,7 @@ window.SMOOTHIES = [
     "era": "2026",
     "status": "limited",
     "firstSeen": "2026-11-02",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$9.00",
     "color": "#A47E66",
     "colorDark": "#6E4E3C",
@@ -4733,7 +4733,7 @@ window.SMOOTHIES = [
       "8588811000"
     ],
     "ingredientsSource": "https://erewhon.com/product/8588811000/almond-mocha-magic",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z"
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z"
   },
   {
     "id": "sonoma-spice-by-clover-sonoma",
@@ -4837,7 +4837,7 @@ window.SMOOTHIES = [
     "era": "2026",
     "status": "limited",
     "firstSeen": "2026-12-03",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$12.00",
     "color": "#A97B60",
     "colorDark": "#74513C",
@@ -4863,7 +4863,7 @@ window.SMOOTHIES = [
       "8595391000"
     ],
     "ingredientsSource": "https://erewhon.com/product/8595391000/little-sweet-retreat-by-canyon-ranch",
-    "ingredientsCheckedAt": "2026-12-03T00:02:41.277Z"
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z"
   },
   {
     "id": "brown-suga-smoothie-by-lizzo",
@@ -4878,7 +4878,7 @@ window.SMOOTHIES = [
     "era": "2026",
     "status": "limited",
     "firstSeen": "2026-12-16",
-    "lastSeen": "2026-12-16",
+    "lastSeen": "2026-12-23",
     "price": "$20.00",
     "color": "#D3B893",
     "colorDark": "#A07C52",
@@ -4912,11 +4912,11 @@ window.SMOOTHIES = [
       "8596541000"
     ],
     "ingredientsSource": "https://erewhon.com/product/8596541000/brown-suga-smoothie-by-lizzo",
-    "ingredientsCheckedAt": "2026-12-22T17:50:00.000Z"
+    "ingredientsCheckedAt": "2026-12-23T04:16:04.862Z"
   }
 ];
 window.MENU = {
-  "checkedAt": "2026-12-16T22:14:34.257Z",
+  "checkedAt": "2026-12-23T04:16:04.862Z",
   "source": "https://erewhon.com/shop",
   "scope": "Grove online tonic bar menu",
   "index": "GROVE_SEARCH_INDEX",
@@ -4929,18 +4929,18 @@ window.MENU = {
     "matchacado-smoothie",
     "strawberry-probiotic-smoothie",
     "turmeric-crush",
-    "almond-butter-blast",
-    "body-ecology-smoothie",
     "raw-farms-strawberry-smoothie",
+    "body-ecology-smoothie",
     "vanilla-matcha-smoothie",
     "post-workout-smoothie",
-    "activated-smoothie",
+    "almond-butter-blast",
     "pitaya-smoothie",
+    "activated-smoothie",
     "the-goddess-smoothie",
     "gary-brecka-s-perfect-amino-passionfruit-lemonade",
     "mint-chip-energizer",
-    "the-spirulina-cleanse-by-true-botanicals",
     "brown-suga-smoothie-by-lizzo",
+    "the-spirulina-cleanse-by-true-botanicals",
     "maca-bomb",
     "almond-mocha-magic"
   ]
